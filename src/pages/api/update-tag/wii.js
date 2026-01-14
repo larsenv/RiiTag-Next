@@ -44,6 +44,7 @@ async function addWiiGame(request, response) {
   }
 
   const gameName = await getWiiGameName(game);
+  logger.info({ key, game, gameName }, 'Wii update request');
 
   try {
     const updatedUser = await updateRiiTag(user, game, gameName, CONSOLE.WII);

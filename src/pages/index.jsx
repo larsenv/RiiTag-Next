@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faDiscord } from '@fortawesome/free-brands-svg-icons';
-import { faQuestionCircle, faBook } from '@fortawesome/free-solid-svg-icons';
+import { faQuestionCircle, faBook, faRobot } from '@fortawesome/free-solid-svg-icons';
 import Link from 'next/link';
 import { NextSeo } from 'next-seo';
 import useInfo from '@/lib/swr-hooks/useInfo';
@@ -94,33 +94,33 @@ function IndexPage({ userCount, playCount, randomUsers }) {
                 </>
               )}
               <a
-                href="https://wii.guide/riitag"
-                target="_blank"
-                rel="noreferrer noopener"
-              >
-                <Button size="lg">
-                  <FontAwesomeIcon className="me-2" icon={faQuestionCircle} />
-                  Old Instructions (Might not work!)
-                </Button>
-              </a>
-              <a
                 href="https://github.com/t0g3pii/RiiTag-RPC/blob/master/GUIDE.md"
                 target="_blank"
                 rel="noreferrer noopener"
               >
                 <Button size="lg">
                   <FontAwesomeIcon className="me-2" icon={faBook} />
-                  New Instructions
+                  Usage Guide
                 </Button>
               </a>
-	      <a
+	            <a
                 href="https://discord.com/oauth2/authorize?client_id=1354611264801734696"
                 target="_blank"
                 rel="noreferrer noopener"
               >
                 <Button size="lg">
-                  <FontAwesomeIcon className="me-2" icon={faDiscord} />
+                  <FontAwesomeIcon className="me-2" icon={faRobot} />
                   Discord Bot & App
+                </Button>
+              </a>
+              <a
+                href="https://discord.gg/7F6RgzeBYq"
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                <Button size="lg">
+                  <FontAwesomeIcon className="me-2" icon={faDiscord} />
+                  Support Server
                 </Button>
               </a>
 
