@@ -159,118 +159,111 @@ export async function getGameRegion(gameConsole, gameId) {
   }
 }
 
+// GameTDB uses "JA", the user setting is called "JP"
+const GAMETDB_REGIONS = Object.freeze({ JP: 'JA' });
+
+// Cover language for games which were only released in a single country,
+// based on the region letter in the game ID (e.g. RVEFMR -> FR)
+const COUNTRY_REGIONS = Object.freeze({
+  D: 'DE',
+  F: 'FR',
+  H: 'NL',
+  I: 'IT',
+  S: 'ES',
+  U: 'AU',
+});
+
+// Remember covers that don't exist, so that we don't ask GameTDB
+// for them again on every single tag update
+const MISSING_COVER_TTL = 6 * 60 * 60 * 1000; // 6 hours
+const missingCovers = new Map();
+
 // Downloads a given cover - doesn't handle fallbacks!
 async function downloadCover(gameConsole, coverType, region, gameId) {
+  const extension = getExtension(coverType, gameConsole);
   const filepath = path.resolve(
     CACHE.COVER,
     gameConsole,
     coverType,
     region,
-    `${gameId}.${getExtension(coverType, gameConsole)}`
+    `${gameId}.${extension}`
   );
 
   if (await exists(filepath)) {
     return filepath;
   }
 
-  const url = getCoverUrl(
-    gameConsole,
-    coverType,
-    region,
-    gameId,
-    getExtension(coverType, gameConsole)
-  );
+  const url = getCoverUrl(gameConsole, coverType, region, gameId, extension);
+  if (missingCovers.get(url) > Date.now()) {
+    throw new Error(`Cover is known to be missing on GameTDB: ${url}`);
+  }
+
   logger.info(`Downloading cover ${url}`);
   const response = await fetch(url);
   if (!response.ok) {
+    if (response.status === 404) {
+      missingCovers.set(url, Date.now() + MISSING_COVER_TTL);
+    }
     throw new Error(
-      `Image download failed, got HTTP error ${response.status} from GameTDB: ${url}`,
-      false
+      `Image download failed, got HTTP error ${response.status} from GameTDB: ${url}`
     );
   }
 
+  missingCovers.delete(url);
   await saveFile(filepath, response.body);
   return filepath;
 }
 
+// Returns all regions to try for a cover, best match first
+function getRegionCandidates(gameConsole, gameId, gameRegion, userRegion) {
+  // US, Japanese and Korean games always use the cover of their own region
+  const preferredRegion = ['US', 'JA', 'KO'].includes(gameRegion)
+    ? gameRegion
+    : userRegion;
+  // Switch IDs don't contain a region letter
+  const countryRegion =
+    gameConsole === CONSOLE.SWITCH
+      ? null
+      : COUNTRY_REGIONS[gameId.charAt(3)];
+
+  const candidates = [preferredRegion, countryRegion, gameRegion, 'EN', 'US']
+    .filter(Boolean)
+    .map((region) => GAMETDB_REGIONS[region] ?? region);
+
+  return [...new Set(candidates)];
+}
+
 // Handles cover fallbacks
 export async function getCover(gameConsole, coverType, gameId, region) {
-  if (gameConsole === CONSOLE.THREEDS && coverType === COVER_TYPE.COVER_3D || gameConsole === CONSOLE.SWITCH && coverType === COVER_TYPE.COVER_3D) {
-    // 3DS has no 'cover3D'; it's named 'box' instead
-    coverType = COVER_TYPE.BOX;
-  }
-
-  if (gameConsole === CONSOLE.THREEDS && coverType === COVER_TYPE.DISC || gameConsole === CONSOLE.SWITCH && coverType === COVER_TYPE.DISC) {
-    // 3DS has no discs obviously
-    coverType = COVER_TYPE.CART;
+  if (gameConsole === CONSOLE.THREEDS || gameConsole === CONSOLE.SWITCH) {
+    if (coverType === COVER_TYPE.COVER_3D) {
+      // 3DS and Switch have no 'cover3D'; it's named 'box' instead
+      coverType = COVER_TYPE.BOX;
+    } else if (coverType === COVER_TYPE.DISC) {
+      // 3DS and Switch have no discs obviously
+      coverType = COVER_TYPE.CART;
+    }
   }
 
   const gameRegion = await getGameRegion(gameConsole, gameId);
+  const candidates = getRegionCandidates(
+    gameConsole,
+    gameId,
+    gameRegion,
+    region
+  );
 
-  if (region === gameRegion) {
+  let lastError;
+  for (const candidate of candidates) {
     try {
-      // Default region for game
-      logger.debug('Cover DL: Default region for game');
-      return downloadCover(gameConsole, coverType, region, gameId);
-    } catch {
-      try {
-        // Fallback to EN
-        logger.debug('Cover DL: Falling back to EN');
-        return downloadCover(gameConsole, coverType, 'EN', gameId);
-      } catch {
-        // Fallback to US
-        logger.debug('Cover DL: Falling back to US');
-        return downloadCover(gameConsole, coverType, 'US', gameId);
-      }
-    }
-  } else {
-    try {
-      // User-provided region that's not the same from the game
-      // (e.g. japanese cover for korean game)
-      logger.debug(
-        "Cover DL: User-provided region doesn't match game's region"
-      );
-
-      // US games
-      if (gameRegion === 'US') {
-        logger.debug('Cover DL: Game region is US -> using US!');
-        region = 'US';
-      }
-
-      // Japanese games
-      if (gameRegion === 'JA') {
-        logger.debug('Cover DL: Game region is JA -> using JA!');
-        region = 'JA';
-      }
-
-      // Korean games
-      if (gameRegion === 'KO') {
-        logger.debug('Cover DL: Game region is KO -> using KO!');
-        region = 'KO';
-      }
-
-      return downloadCover(gameConsole, coverType, region, gameId);
-    } catch {
-      try {
-        // Now we try the default cover-region (e.g. korea for korean game)
-        logger.debug("Cover DL: Trying default region for game's region");
-        return downloadCover(
-          gameConsole,
-          coverType,
-          await getGameRegion(gameConsole, gameId),
-          gameId
-        );
-      } catch {
-        try {
-          // Fallback to EN
-          logger.debug('Cover DL: Falling back to EN');
-          return downloadCover(gameConsole, coverType, 'EN', gameId);
-        } catch {
-          // Fallback to US
-          logger.debug('Cover DL: Falling back to US');
-          return downloadCover(gameConsole, coverType, 'US', gameId);
-        }
-      }
+      // One after another: only ask for the next region if this one is missing
+      // eslint-disable-next-line no-await-in-loop
+      return await downloadCover(gameConsole, coverType, candidate, gameId);
+    } catch (error) {
+      logger.debug(`Cover DL: ${error.message}`);
+      lastError = error;
     }
   }
+
+  throw lastError;
 }

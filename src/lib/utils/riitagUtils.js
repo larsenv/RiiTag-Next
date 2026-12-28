@@ -203,74 +203,41 @@ export async function get3DSGameIdByNameAndRegion(gameName, region) {
   }
 
   /*  Regions and Fallbacks
-        Europe: P with V Fallback, then X, Y or Z, then J.
-        America: E with X, Y, or Z fallback, then P
+        Europe: Own country, then P with V, X, Y or Z fallback, then E, then J.
+        America/English: E with X, Y, or Z fallback, then P
         Japan: J with E fallback
         Everything else: P Fallback
 
         This should hopefully create a safety net where there's always some region avalible.
-        If not just return "ids[gameName][0]" to use the first entry for the game.
+        If not just use the first entry for the game.
     */
-  for (const gameID of foundIds) {
-    const gameRegion = gameID.slice(-1); // Last letter is the region
+  const europeanFallback = ['P', 'V', 'X', 'Y', 'Z', 'E', 'J'];
+  const americanFallback = ['E', 'X', 'Y', 'Z', 'P', 'V', 'J'];
+  const regionPriorities = {
+    FR: ['F', ...europeanFallback],
+    DE: ['D', ...europeanFallback],
+    ES: ['S', ...europeanFallback],
+    IT: ['I', ...europeanFallback],
+    NL: ['H', ...europeanFallback],
+    KO: ['K', ...europeanFallback],
+    TW: ['W', ...europeanFallback],
+    JP: ['J', ...americanFallback],
+    EN: americanFallback,
+    US: americanFallback,
+    CA: americanFallback,
+    MX: americanFallback,
+  };
 
-    // Europe
-    if (region === 'FR' && gameRegion === 'F') {
-      return gameID;
-    }
-    if (region === 'DE' && gameRegion === 'D') {
-      return gameID;
-    }
-    if (region === 'ES' && gameRegion === 'S') {
-      return gameID;
-    }
-    if (region === 'IT' && gameRegion === 'I') {
-      return gameID;
-    }
-    if (region === 'NL' && gameRegion === 'H') {
-      return gameID;
-    }
-    if (region === 'KO' && gameRegion === 'K') {
-      return gameID;
-    }
-    if (region === 'TW' && gameRegion === 'W') {
-      return gameID;
-    }
-
-    // Japan
-    if (region === 'JP' && gameRegion === 'J') {
-      return gameID;
-    }
-    // Japan fallback to english
-    if (gameRegion === 'JP') {
-      region = 'EN';
-    }
-
-    // USA
-    if (region === 'EN' && gameRegion === 'E') {
-      return gameID;
-    }
-
-    // Fallbacks
-    if (gameRegion === 'P') {
-      return gameID;
-    }
-    if (gameRegion === 'V') {
-      return gameID;
-    }
-    if (gameRegion === 'X' || gameRegion === 'Y' || gameRegion === 'Z') {
-      return gameID;
-    }
-    if (gameRegion === 'E') {
-      return gameID;
-    }
-    if (gameRegion === 'J') {
-      return gameID;
+  // Last letter of the ID is the region
+  for (const gameRegion of regionPriorities[region] ?? europeanFallback) {
+    const gameId = foundIds.find((id) => id.slice(-1) === gameRegion);
+    if (gameId) {
+      return gameId;
     }
   }
 
   // In case nothing was found, return the first ID.
-  return threeds_ids[gameName][0];
+  return foundIds[0];
 }
 
 export async function getWiiUGameIdByNameAndRegion(gameName, region) {
