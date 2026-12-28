@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faDiscord } from '@fortawesome/free-brands-svg-icons';
-import { faQuestionCircle, faBook, faRobot } from '@fortawesome/free-solid-svg-icons';
+import { faBook, faRobot } from '@fortawesome/free-solid-svg-icons';
 import Link from 'next/link';
 import { NextSeo } from 'next-seo';
 import useInfo from '@/lib/swr-hooks/useInfo';
