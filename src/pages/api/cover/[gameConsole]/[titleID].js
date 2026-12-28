@@ -33,16 +33,42 @@ async function cover(request, response) {
       .send({ error: 'Invalid data' });
   }
 
+  const forwardedFor = request.headers['x-forwarded-for'];
+  const ip =
+    (Array.isArray(forwardedFor) ? forwardedFor[0] : forwardedFor)
+      ?.split(',')[0]
+      ?.trim() || request.socket?.remoteAddress;
+  logger.info(
+    {
+      gameConsole,
+      titleID,
+      ip,
+      referer: request.headers.referer,
+      userAgent: request.headers['user-agent'],
+    },
+    'Cover request'
+  );
+
   let filepath = null;
   try {
     filepath = await getCover(
       gameConsole,
       getCoverType(gameConsole),
       titleID,
-      getGameRegion(gameConsole, titleID)
+      await getGameRegion(gameConsole, titleID)
     );
   } catch (error) {
-    logger.error(error.message);
+    logger.error(
+      {
+        err: error,
+        gameConsole,
+        titleID,
+        ip,
+        referer: request.headers.referer,
+        userAgent: request.headers['user-agent'],
+      },
+      'Cover request failed'
+    );
     response.setHeader('Content-Type', 'image/png');
     setFileHeaders(response, 'nocover.png');
     return response

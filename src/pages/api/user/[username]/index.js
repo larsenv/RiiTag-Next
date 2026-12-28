@@ -46,7 +46,7 @@ async function getUserByUsername(request, response) {
     lastPlayed = {
       game_id: lastGame.game.game_id,
       console: lastGame.game.console,
-      region: getGameRegion(lastGame.game.console, lastGame.game.game_id),
+      region: await getGameRegion(lastGame.game.console, lastGame.game.game_id),
       cover_url: `${ENV.BASE_URL}/api/cover/${lastGame.game.console}/${lastGame.game.game_id}`,
       time: Math.round(new Date(playlog[0].played_on).getTime() / 1000),
     };
