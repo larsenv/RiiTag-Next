@@ -179,7 +179,13 @@ const MISSING_COVER_TTL = 6 * 60 * 60 * 1000; // 6 hours
 const missingCovers = new Map();
 
 // Downloads a given cover - doesn't handle fallbacks!
-async function downloadCover(gameConsole, coverType, region, gameId) {
+async function downloadCover(
+  gameConsole,
+  coverType,
+  region,
+  gameId,
+  cacheOnly = false
+) {
   const extension = getExtension(coverType, gameConsole);
   const filepath = path.resolve(
     CACHE.COVER,
@@ -198,8 +204,19 @@ async function downloadCover(gameConsole, coverType, region, gameId) {
     throw new Error(`Cover is known to be missing on GameTDB: ${url}`);
   }
 
+  if (cacheOnly) {
+    throw new Error(`Cover is not cached and GameTDB is unreachable: ${url}`);
+  }
+
   logger.info(`Downloading cover ${url}`);
-  const response = await fetch(url);
+  let response;
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    error.isUnreachable = true;
+    throw error;
+  }
+
   if (!response.ok) {
     if (response.status === 404) {
       missingCovers.set(url, Date.now() + MISSING_COVER_TTL);
@@ -254,14 +271,23 @@ export async function getCover(gameConsole, coverType, gameId, region) {
   );
 
   let lastError;
+  let cacheOnly = false;
   for (const candidate of candidates) {
     try {
       // One after another: only ask for the next region if this one is missing
       // eslint-disable-next-line no-await-in-loop
-      return await downloadCover(gameConsole, coverType, candidate, gameId);
+      return await downloadCover(
+        gameConsole,
+        coverType,
+        candidate,
+        gameId,
+        cacheOnly
+      );
     } catch (error) {
       logger.debug(`Cover DL: ${error.message}`);
       lastError = error;
+      // Don't run into a timeout for every region if GameTDB is down
+      cacheOnly = cacheOnly || error.isUnreachable === true;
     }
   }
 
