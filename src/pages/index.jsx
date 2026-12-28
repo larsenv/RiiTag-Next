@@ -113,16 +113,6 @@ function IndexPage({ userCount, playCount, randomUsers }) {
                   Discord Bot & App
                 </Button>
               </a>
-              <a
-                href="https://discord.gg/7F6RgzeBYq"
-                target="_blank"
-                rel="noreferrer noopener"
-              >
-                <Button size="lg">
-                  <FontAwesomeIcon className="me-2" icon={faDiscord} />
-                  Support Server
-                </Button>
-              </a>
 
 
             </Col>
