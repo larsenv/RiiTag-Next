@@ -38,4 +38,4 @@ async function getMyUploadedBackground(request, response) {
 
 const handler = ncWithSession().get(getMyUploadedBackground);
 
-export default handler;
+export default handler.handler();

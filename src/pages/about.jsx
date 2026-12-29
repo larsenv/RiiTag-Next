@@ -1,5 +1,5 @@
 import { Col, Container, Row } from 'react-bootstrap';
-import { NextSeo } from 'next-seo';
+import { NextSeo } from '@/components/shared/Seo';
 import PropTypes from 'prop-types';
 import ENV from '@/lib/constants/environmentVariables';
 import styles from '@/styles/modules/editor-text.module.scss';

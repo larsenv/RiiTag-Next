@@ -101,4 +101,4 @@ async function getRiiTagChannel(request, response) {
 
 const handler = nc().get(getRiiTagChannel);
 
-export default handler;
+export default handler.handler();

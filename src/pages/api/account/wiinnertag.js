@@ -35,4 +35,4 @@ async function wiinnertag(request, response) {
 
 const handler = ncWithSession().get(wiinnertag);
 
-export default handler;
+export default handler.handler();

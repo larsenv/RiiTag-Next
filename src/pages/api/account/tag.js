@@ -94,4 +94,4 @@ async function updateTagSettings(request, response) {
 
 const handler = ncWithSession().post(updateTagSettings);
 
-export default handler;
+export default handler.handler();

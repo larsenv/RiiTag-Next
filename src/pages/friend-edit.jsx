@@ -4,7 +4,7 @@ import { Formik } from 'formik';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSave } from '@fortawesome/free-solid-svg-icons';
 import { toast } from 'react-toastify';
-import { NextSeo } from 'next-seo';
+import { NextSeo } from '@/components/shared/Seo';
 import { withSession } from '@/lib/iron-session';
 import prisma from '@/lib/db';
 import { isValidCoverRegion } from '@/lib/constants/forms/coverRegions';

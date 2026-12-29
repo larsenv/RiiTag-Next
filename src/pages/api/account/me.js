@@ -42,4 +42,4 @@ async function getInfo(request, response) {
 
 const handler = ncWithSession().get(getInfo);
 
-export default handler;
+export default handler.handler();

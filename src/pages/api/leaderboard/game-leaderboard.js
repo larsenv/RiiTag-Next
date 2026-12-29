@@ -21,4 +21,4 @@ async function gameLedarboard(request, response) {
 
 const handler = nc().get(gameLedarboard);
 
-export default handler;
+export default handler.handler();

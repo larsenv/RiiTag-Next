@@ -89,4 +89,4 @@ async function getUserByUsername(request, response) {
 
 const handler = nc().get(getUserByUsername);
 
-export default handler;
+export default handler.handler();

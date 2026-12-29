@@ -2,10 +2,6 @@
  * @type {import("next").NextConfig}
  * */
 const nextConfig = {
-  eslint: {
-    // Warning: Only enable this if you do linting through CI before pushing to production!
-    ignoreDuringBuilds: true,
-  },
   async headers() {
     return [
       {
@@ -21,17 +17,17 @@ const nextConfig = {
   async redirects() {
     return [
       {
-        source: '/:id(\\d{1,})',
+        source: String.raw`/:id(\d{1,})`,
         destination: '/user/:id',
         permanent: true,
       },
       {
-        source: '/:id(\\d{1,})/json',
+        source: String.raw`/:id(\d{1,})/json`,
         destination: '/api/user/:id',
         permanent: true,
       },
       {
-        source: '/user/:id(\\d{1,})/json',
+        source: String.raw`/user/:id(\d{1,})/json`,
         destination: '/api/user/:id',
         permanent: true,
       },
@@ -75,10 +71,9 @@ const nextConfig = {
   },
 };
 
-// eslint-disable-next-line unicorn/prefer-module
-const withBundleAnalyzer = require('@next/bundle-analyzer')({
-  enabled: process.env.WEBPACK_ANALYZE === 'true',
-});
-
-// eslint-disable-next-line unicorn/prefer-module
-module.exports = withBundleAnalyzer(nextConfig);
+// The analyzer only works with `next build --webpack`
+ 
+module.exports =
+  process.env.WEBPACK_ANALYZE === 'true'
+    ? require('@next/bundle-analyzer')({ enabled: true })(nextConfig)
+    : nextConfig;

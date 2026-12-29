@@ -96,4 +96,4 @@ async function cover(request, response) {
 
 const handler = nc().get(cover);
 
-export default handler;
+export default handler.handler();

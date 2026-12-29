@@ -90,4 +90,4 @@ async function addSwitchGame(request, response) {
 
 const handler = nc().get(addSwitchGame);
 
-export default handler;
+export default handler.handler();

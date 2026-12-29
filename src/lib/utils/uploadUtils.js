@@ -18,15 +18,11 @@ export async function readUpload(request, maxFileSize) {
       maxFields: 5,
       maxFieldsSize: 10_000,
     });
-    const file = await new Promise((resolve, reject) => {
-      form.parse(request, (error, fields, files) =>
-        error ? reject(error) : resolve(files.file)
-      );
-    });
-
-    if (!file || Array.isArray(file)) {
+    const [, files] = await form.parse(request);
+    if (files.file?.length !== 1) {
       throw new Error('Expected exactly one file');
     }
+    const [file] = files.file;
 
     return {
       mimetype: file.mimetype,

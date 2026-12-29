@@ -186,4 +186,4 @@ async function updateMii(request, response) {
 
 const handler = ncWithSession().post(updateMii);
 
-export default handler;
+export default handler.handler();

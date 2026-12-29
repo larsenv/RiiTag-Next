@@ -33,4 +33,4 @@ async function resetKey(request, response) {
 
 const handler = ncWithSession().post(resetKey);
 
-export default handler;
+export default handler.handler();

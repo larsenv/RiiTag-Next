@@ -61,4 +61,4 @@ async function getCmocMii(request, response) {
 
 const handler = nc().get(getCmocMii);
 
-export default handler;
+export default handler.handler();

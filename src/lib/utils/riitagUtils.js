@@ -6,7 +6,7 @@ import { DATA } from '@/lib/constants/filePaths';
 import { exists } from '@/lib/utils/fileUtils';
 import { getSwitchGameIds, getSwitchGameRegions } from '@/lib/utils/switchTdb';
 
-const removePunctuation = key => key.replace(/[^\s\w]/g, '').replace(/™/g, ''); // Remove punctuation from key
+const removePunctuation = key => key.replaceAll(/[^\s\w]/g, '').replaceAll('™', ''); // Remove punctuation from key
 
 function findSimilarKeys(targetKey, keys) {
   const targetKeyWithoutPunctuation = removePunctuation(targetKey.toLowerCase());

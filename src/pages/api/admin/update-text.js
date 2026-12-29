@@ -54,4 +54,4 @@ async function updateText(request, response) {
 
 const handler = ncWithSession().patch(updateText);
 
-export default handler;
+export default handler.handler();

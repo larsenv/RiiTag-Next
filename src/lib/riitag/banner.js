@@ -178,7 +178,7 @@ export async function makeBanner(user) {
       await promise; // resolve last promise / skip for the first
       let inc = 0;
       const coverPathSegments = coverPath.split(path.sep);
-      const consoleType = coverPathSegments[coverPathSegments.length - 4];
+      const consoleType = coverPathSegments.at(-4);
 
       if (consoleType === CONSOLE.THREEDS) {
         if (coverType === COVER_TYPE.COVER_3D) {
@@ -291,7 +291,7 @@ export async function makeBanner(user) {
     overlay.coin_count.font_size,
     overlay.coin_count.font_style,
     overlay.coin_count.font_color,
-    user.coins > 9_999_999 ? 9_999_999 : user.coins, // Lars cheated again
+    Math.min(user.coins, 9_999_999), // Lars cheated again
     overlay.coin_count.x,
     overlay.coin_count.y
   );

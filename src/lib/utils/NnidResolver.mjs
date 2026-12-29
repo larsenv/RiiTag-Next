@@ -72,7 +72,7 @@ export default class NnidResolver {
    * @private
    */
   static _extractXmlTag = (/** @type {string} */ document_, /** @type {string} */ tag) =>
-    document_.match(new RegExp(`<${tag}>([^<]*)<\\/${tag}>`))?.[1] || '';
+    document_.match(new RegExp(String.raw`<${tag}>([^<]*)<\/${tag}>`))?.[1] || '';
 
   /** @private */ static _nameFromMiiDataBase64 = (/** @type {string} */ miiData) =>
     // Decode Base64, decode UTF-16LE from bytes @ 0x1A + 20 chars, return text before NULL terminator.

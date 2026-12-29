@@ -7,7 +7,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faDiscord } from '@fortawesome/free-brands-svg-icons';
 import { faBook, faRobot } from '@fortawesome/free-solid-svg-icons';
 import Link from 'next/link';
-import { NextSeo } from 'next-seo';
+import { NextSeo } from '@/components/shared/Seo';
 import useInfo from '@/lib/swr-hooks/useInfo';
 import prisma from '@/lib/db';
 import RiiTagCarousel from '@/components/index/RiiTagCarousel';
@@ -45,7 +45,7 @@ function IndexPage({ userCount, playCount, randomUsers }) {
 
   useEffect(() => {
     if (router.query.error) {
-      window.history.replaceState(null, null, '/');
+      globalThis.history.replaceState(null, null, '/');
       toast.error(
         'There was an error while logging you in. Please try again later.'
       );

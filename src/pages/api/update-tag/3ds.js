@@ -82,4 +82,4 @@ async function add3dsGame(request, response) {
 
 const handler = nc().get(add3dsGame);
 
-export default handler;
+export default handler.handler();

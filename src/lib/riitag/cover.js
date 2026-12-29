@@ -251,7 +251,6 @@ export async function getCover(gameConsole, coverType, gameId, region) {
   for (const candidate of candidates) {
     try {
       // One after another: only ask for the next region if this one is missing
-      // eslint-disable-next-line no-await-in-loop
       return await downloadCover(
         gameConsole,
         coverType,

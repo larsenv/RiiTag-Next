@@ -1,7 +1,7 @@
 import { Col, Container, Row } from 'react-bootstrap';
 import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react';
-import { NextSeo } from 'next-seo';
+import { NextSeo } from '@/components/shared/Seo';
 import { getGameLeaderboard, getGameLeaderboardSearch } from '@/lib/riitag/leaderboard';
 import GameLeaderboardCard from '@/components/leaderboard/GameLeaderboardCard';
 import { TOTAL_GAMES_ON_LEADERBOARD } from '@/lib/constants/miscConstants';
@@ -42,27 +42,27 @@ export async function getServerSideProps({ query }) {
       page,
       totalPages,
       initialSearch: normalizedSearch,
-      leaderboard: JSON.parse(JSON.stringify(leaderboard)),
+      leaderboard: structuredClone(leaderboard),
     },
   };
 }
 
 function updateURLPageParameter(pageNumber, search) {
-  const parameters = new URLSearchParams(window.location.search);
+  const parameters = new URLSearchParams(globalThis.location.search);
   parameters.set('page', pageNumber);
   if (search && search.trim() !== '') {
     parameters.set('search', search.trim());
   } else {
     parameters.delete('search');
   }
-  const newURL = `${window.location.pathname}?${parameters.toString()}`;
-  window.history.replaceState({}, '', newURL);
-  window.location.reload();
+  const newURL = `${globalThis.location.pathname}?${parameters.toString()}`;
+  globalThis.history.replaceState({}, '', newURL);
+  globalThis.location.reload();
 }
 
 function handlePageClick(event) {
   const newPage = event.selected + 1;
-  const searchParameters = new URLSearchParams(window.location.search);
+  const searchParameters = new URLSearchParams(globalThis.location.search);
   const currentSearchQuery = searchParameters.get('search');
   updateURLPageParameter(newPage, currentSearchQuery);
 }

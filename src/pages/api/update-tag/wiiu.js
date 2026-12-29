@@ -113,4 +113,4 @@ async function addWiiUGame(request, response) {
 
 const handler = nc().get(addWiiUGame);
 
-export default handler;
+export default handler.handler();

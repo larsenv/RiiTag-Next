@@ -86,4 +86,4 @@ async function getRiitag(request, response) {
 
 const handler = nc().get(getRiitag);
 
-export default handler;
+export default handler.handler();

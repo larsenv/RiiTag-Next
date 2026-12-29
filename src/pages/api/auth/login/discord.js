@@ -169,4 +169,4 @@ async function oAuthCallback(request, response) {
 
 const handler = ncWithSession().get(oAuthCallback).post(generateAuthorizeUrl);
 
-export default handler;
+export default handler.handler();

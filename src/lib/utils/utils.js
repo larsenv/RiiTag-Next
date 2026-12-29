@@ -17,7 +17,7 @@ export function isBoolean(value) {
 
 export function sanitizeFilename(filename) {
   return String(filename)
-    .replace(/[\n\r"*/:<>?\\|]+/g, '_')
+    .replaceAll(/[\n\r"*/:<>?\\|]+/g, '_')
     .trim() || 'download';
 }
 
@@ -63,7 +63,6 @@ export function setFileHeaders(response, filename) {
 
 export const createOptionNodes = (objectArray) =>
   objectArray.map((object) => (
-    // eslint-disable-next-line react/jsx-filename-extension
     <option key={object.value} value={object.value}>
       {object.label}
     </option>

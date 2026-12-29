@@ -69,4 +69,4 @@ async function getMyUploadedMii(request, response) {
 
 const handler = ncWithSession().get(getMyUploadedMii);
 
-export default handler;
+export default handler.handler();

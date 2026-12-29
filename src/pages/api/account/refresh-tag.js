@@ -54,4 +54,4 @@ async function refreshTag(request, response) {
 
 const handler = ncWithSession().post(refreshTag);
 
-export default handler;
+export default handler.handler();

@@ -35,14 +35,12 @@ test.describe('Public pages', () => {
 
     await searchInput.fill('Mario');
     await page.getByRole('button', { name: 'Search' }).click();
-    await page.waitForLoadState('networkidle');
-
-    expect(page.url()).toContain('search=Mario');
+    await page.waitForURL(/search=Mario/);
     await expect(searchInput).toHaveValue('Mario');
 
     await searchInput.fill('');
     await page.getByRole('button', { name: 'Search' }).click();
-    await page.waitForLoadState('networkidle');
+    await page.waitForURL((url) => url.searchParams.get('search') !== 'Mario');
 
     expect(page.url()).not.toContain('search=null');
   });

@@ -50,4 +50,4 @@ async function updateGameTdb(request, response) {
 
 const handler = ncWithSession().post(updateGameTdb);
 
-export default handler;
+export default handler.handler();
