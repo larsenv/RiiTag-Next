@@ -72,6 +72,21 @@ export function getSimilarKeys(ids, gameName, keys) {
   return null;
 }
 
+// GameTDB release regions which match a user's cover region
+const SWITCH_REGIONS = Object.freeze({
+  AU: ['AUS', 'EUR'],
+  CA: ['USA'],
+  DE: ['DEU', 'EUR'],
+  EN: ['EUR', 'USA'],
+  ES: ['ESP', 'EUR'],
+  FR: ['FRA', 'EUR'],
+  JP: ['JPN'],
+  KO: ['KOR'],
+  MX: ['USA'],
+  TW: ['TWN'],
+  US: ['USA'],
+});
+
 export async function getSwitchGameIdByNameAndRegion(gameName, region) {
   const ids = JSON.parse(
     await fs.promises.readFile(path.resolve(DATA.IDS, 'switchtdb.json'), 'utf8')
@@ -88,57 +103,24 @@ export async function getSwitchGameIdByNameAndRegion(gameName, region) {
   }
 
   try {
-    for (const gameId of foundIds) {
-      // eslint-disable-next-line no-await-in-loop
-      const gameRegions = await getSwitchGameRegions(gameId);
+    const candidates = await Promise.all(
+      foundIds.map(async (gameId) => ({
+        gameId,
+        regions: (await getSwitchGameRegions(gameId)) ?? [],
+      }))
+    );
+    const findByRegions = (wanted) =>
+      candidates.find(({ regions }) =>
+        regions.some((entry) => entry === 'ALL' || wanted.includes(entry))
+      );
 
-      if (!gameRegions) {
-        // Kein Regions-Eintrag gefunden, nächster Kandidat
-        // eslint-disable-next-line no-continue
-        continue;
-      }
+    // The user's own release, then an European or American one, then any
+    const match =
+      findByRegions(SWITCH_REGIONS[region] ?? ['EUR']) ??
+      findByRegions(['EUR', 'USA']) ??
+      candidates.find(({ regions }) => regions.length > 0);
 
-      for (const gameRegion of gameRegions) {
-        // Europe
-        if (region === "FR" && gameRegion === "FRA") {
-          return gameId;
-        }
-        if (region === "DE" && gameRegion === "DEU") {
-          return gameId;
-        }
-        if (region === "ES" && gameRegion === "ESP") {
-          return gameId;
-        }
-        if (region === "AU" && gameRegion === "AUS") {
-          return gameId;
-        }
-        if ((region === "EN" || region === "FR" || region === "DE" || region === "ES" || region === "IT" || region === "NL" || region === "PT" || region === "SE" || region === "DK" || region === "NO" || region === "FI") && gameRegion === "EUR") {
-          return gameId;
-        }
-        if (region === "KO" && gameRegion === "KOR") {
-          return gameId;
-        }
-        if (region === "TW" && gameRegion === "TWN") {
-          return gameId;
-        }
-
-        // Japan
-        if (region === "JP" && gameRegion === "JPN") {
-          return gameId;
-        }
-
-        // USA
-        if (region === "EN" && gameRegion === "USA") {
-          return gameId;
-        }
-
-        if (gameRegion === "ALL") {
-          return gameId;
-        }
-      }
-    }
-
-    return null; // Game ID not found
+    return match?.gameId ?? null;
   } catch {
     return null;
   }
