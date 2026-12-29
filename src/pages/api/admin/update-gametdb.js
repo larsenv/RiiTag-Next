@@ -40,6 +40,7 @@ async function updateGameTdb(request, response) {
     download('wiitdb'),
     download('wiiutdb'),
     download('3dstdb'),
+    download('switchtdb'),
   ]);
 
   await downloadSwitchTDB();
