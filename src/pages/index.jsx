@@ -164,31 +164,7 @@ function IndexPage({ userCount, playCount, randomUsers }) {
           Platforms Supported
         </h3>
         <Row className="mt-4">
-          <Col className="text-center">
-            <h5>3DS</h5>
-            <div className="d-flex flex-column align-items-center">
-              <ul className="text-start">
-                <li>3DS-RPC Discord RPC</li>
-                <li>Citra Discord RPC</li>
-              </ul>
-            </div>
-            <h5>Switch</h5>
-            <div className="d-flex flex-column align-items-center">
-              <ul className="text-start">
-                <li>Citron Discord RPC</li>
-                <li>Eden Discord RPC</li>
-                <li>Kenji-NX Discord RPC</li>
-                <li>NSO-RPC Discord RPC</li>
-                <li>nxapi Discord RPC</li>
-                <li>Ryujinx Discord RPC</li>
-                <li>Sudachi Discord RPC</li>
-                <li>Suyu Discord RPC</li>
-                <li>SwitchPresence-Rewritten Discord RPC</li>
-                <li>Yuzu Discord RPC</li>
-              </ul>
-            </div>
-          </Col>
-          <Col className="text-center">
+          <Col xs={12} sm={6} lg={3} className="text-center mb-3">
             <h5>Wii</h5>
             <div className="d-flex flex-column align-items-center">
               <ul className="text-start">
@@ -203,12 +179,38 @@ function IndexPage({ userCount, playCount, randomUsers }) {
               </ul>
             </div>
           </Col>
-          <Col className="text-center">
+          <Col xs={12} sm={6} lg={3} className="text-center mb-3">
             <h5>Wii U</h5>
             <div className="d-flex flex-column align-items-center">
               <ul className="text-start">
                 <li>Aroma Plugin</li>
                 <li>Cemu Discord RPC</li>
+              </ul>
+            </div>
+          </Col>
+          <Col xs={12} sm={6} lg={3} className="text-center mb-3">
+            <h5>3DS</h5>
+            <div className="d-flex flex-column align-items-center">
+              <ul className="text-start">
+                <li>3DS-RPC Discord RPC</li>
+                <li>Citra Discord RPC</li>
+              </ul>
+            </div>
+          </Col>
+          <Col xs={12} sm={6} lg={3} className="text-center mb-3">
+            <h5>Switch</h5>
+            <div className="d-flex flex-column align-items-center">
+              <ul className="text-start">
+                <li>Citron Discord RPC</li>
+                <li>Eden Discord RPC</li>
+                <li>Kenji-NX Discord RPC</li>
+                <li>NSO-RPC Discord RPC</li>
+                <li>nxapi Discord RPC</li>
+                <li>Ryujinx Discord RPC</li>
+                <li>Sudachi Discord RPC</li>
+                <li>Suyu Discord RPC</li>
+                <li>SwitchPresence-Rewritten Discord RPC</li>
+                <li>Yuzu Discord RPC</li>
               </ul>
             </div>
           </Col>
