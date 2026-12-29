@@ -90,4 +90,22 @@ test.describe('Security headers and API guards', () => {
     expect([302, 307, 308]).toContain(response.status());
     expect(response.headers().location).toContain('error=1');
   });
+
+  test('rejects writes sent from another site or subdomain', async ({
+    request,
+  }) => {
+    for (const site of ['cross-site', 'same-site']) {
+      const response = await request.post('/api/auth/logout', {
+        headers: { 'sec-fetch-site': site },
+      });
+      expect(response.status()).toBe(403);
+    }
+  });
+
+  test('survives a huge leaderboard page number', async ({ request }) => {
+    const response = await request.get(
+      '/api/leaderboard/game-leaderboard?page=99999999999999999999'
+    );
+    expect(response.status()).toBe(200);
+  });
 });
