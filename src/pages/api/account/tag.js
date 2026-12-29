@@ -6,6 +6,7 @@ import { isValidCoverType } from '@/lib/constants/forms/coverTypes';
 import { isValidOverlay } from '@/lib/constants/forms/overlays';
 import { isValidFlag } from '@/lib/constants/forms/flags';
 import { isValidCoin } from '@/lib/constants/forms/coins';
+import { BACKGROUNDS } from '@/lib/constants/forms/backgrounds';
 import { isValidFont } from '@/lib/constants/forms/fonts';
 import logger from '@/lib/logger';
 import prisma from '@/lib/db';
@@ -41,6 +42,10 @@ async function updateTagSettings(request, response) {
     isBlank(flag) ||
     isBlank(coin) ||
     isBlank(font) ||
+    typeof nameOnRiiTag !== 'string' ||
+    typeof comment !== 'string' ||
+    // Ends up in a file path: a built-in one or the user's own upload
+    !(BACKGROUNDS.includes(background) || background === `${username}.png`) ||
     nameOnRiiTag.length > 20 ||
     comment.length > 50 ||
     !isValidCoverType(coverType) ||

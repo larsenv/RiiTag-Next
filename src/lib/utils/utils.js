@@ -37,6 +37,11 @@ export function setFileHeaders(response, filename) {
   );
 }
 
+// Web Crypto, because this module is also bundled for the browser
+function secureIndex(length) {
+  return globalThis.crypto.getRandomValues(new Uint32Array(1))[0] % length;
+}
+
 export function generateRandomKey(keyLength) {
   const chars =
     'QWERTYUIOPASDFGHJKLZXCVBNMqwertyuiopasdfghjklzxcvbnm1234567890';
@@ -44,9 +49,10 @@ export function generateRandomKey(keyLength) {
   let lastChar = '';
 
   for (let index = 0; index < keyLength; index += 1) {
-    let char = chars.charAt(Math.floor(Math.random() * chars.length));
+    // The key works like a password, so it must not be predictable
+    let char = chars.charAt(secureIndex(chars.length));
     while (char === lastChar) {
-      char = chars.charAt(Math.floor(Math.random() * chars.length));
+      char = chars.charAt(secureIndex(chars.length));
     }
     key += char;
     lastChar = char;

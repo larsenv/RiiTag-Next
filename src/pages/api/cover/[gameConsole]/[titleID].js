@@ -1,3 +1,4 @@
+import { isGameId } from '@/lib/utils/validation';
 import fs from 'node:fs';
 import { nc } from '@/lib/routing';
 import HTTP_CODE from '@/lib/constants/httpStatusCodes';
@@ -27,7 +28,7 @@ function getCoverType(gameConsole) {
 async function cover(request, response) {
   const { gameConsole, titleID } = request.query;
 
-  if (titleID.length < 4 || !validConsoles.has(gameConsole)) {
+  if (!isGameId(titleID) || !validConsoles.has(gameConsole)) {
     return response
       .status(HTTP_CODE.BAD_REQUEST)
       .send({ error: 'Invalid data' });

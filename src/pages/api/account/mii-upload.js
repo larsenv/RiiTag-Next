@@ -1,6 +1,3 @@
-import { IncomingForm } from 'formidable';
-import { createReadStream } from 'node:fs';
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ncWithSession } from '@/lib/routing';
 import HTTP_CODE from '@/lib/constants/httpStatusCodes';
@@ -11,13 +8,9 @@ import prisma from '@/lib/db';
 import { MII_TYPE } from '@/lib/constants/miiType';
 import { makeBanner } from '@/lib/riitag/banner';
 import logger from '@/lib/logger';
+import { readUpload } from '@/lib/utils/uploadUtils';
 
 async function uploadMii(request, response) {
-  if (request.socket.bytesRead > 1_048_576) {
-    return response
-      .status(HTTP_CODE.REQUEST_ENTITY_TOO_LARGE)
-      .send({ error: 'Request entity too large.' });
-  }
   const username = request.session?.username;
 
   if (!username) {
@@ -26,23 +19,16 @@ async function uploadMii(request, response) {
       .json({ error: 'Unauthorized' });
   }
 
-  const data = await new Promise((resolve, reject) => {
-    const form = new IncomingForm();
-
-    form.parse(request, (error, fields, files) => {
-      if (error) {
-        return reject(error);
-      }
-      return resolve({ fields, files });
-    });
-  }).catch((error) => {
+  let file;
+  try {
+    file = await readUpload(request, 1_048_576);
+  } catch (error) {
     logger.error(error);
     return response
       .status(HTTP_CODE.BAD_REQUEST)
       .send({ error: 'Invalid data' });
-  });
+  }
 
-  const { file } = data.files;
   const isQrCode = file.mimetype === 'image/jpeg';
   const isOctetStream = file.mimetype === 'application/octet-stream';
 
@@ -64,14 +50,9 @@ async function uploadMii(request, response) {
 
   let miiHexData;
   try {
-    if (isQrCode) {
-      const fileData = createReadStream(file.filepath);
-      miiHexData = await getMiiFromQR(fileData);
-    } else {
-      const fileData = await readFile(file.filepath);
-      const buf = Buffer.from(fileData, 'ascii');
-      miiHexData = buf.toString('hex');
-    }
+    miiHexData = isQrCode
+      ? await getMiiFromQR(file.data)
+      : file.data.toString('hex');
   } catch (error) {
     logger.error(error);
     return response

@@ -1,3 +1,4 @@
+import { isGameId } from '@/lib/utils/validation';
 import path from 'node:path';
 import COVER_TYPE from '@/lib/constants/coverType';
 import CONSOLE from '@/lib/constants/console';
@@ -224,6 +225,10 @@ function getRegionCandidates(gameConsole, gameId, gameRegion, userRegion) {
 
 // Handles cover fallbacks
 export async function getCover(gameConsole, coverType, gameId, region) {
+  if (!isGameId(gameId)) {
+    throw new Error(`Invalid game ID: ${JSON.stringify(gameId)}`);
+  }
+
   if (gameConsole === CONSOLE.THREEDS || gameConsole === CONSOLE.SWITCH) {
     if (coverType === COVER_TYPE.COVER_3D) {
       // 3DS and Switch have no 'cover3D'; it's named 'box' instead

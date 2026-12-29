@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { ncWithSession } from '@/lib/routing';
 import { generateRandomKey, isBlank } from '@/lib/utils/utils';
 import { LOGIN_ERROR_URI } from '@/lib/utils/oAuthUtils';
@@ -17,6 +18,11 @@ async function generateAuthorizeUrl(request, response) {
   authUri.searchParams.set('prompt', 'none');
   authUri.searchParams.set('response_type', 'code');
   authUri.searchParams.set('scope', 'identify');
+
+  // Ties the callback to this browser, so nobody can log you into their account
+  request.session.oauthState = randomBytes(16).toString('hex');
+  await request.session.save();
+  authUri.searchParams.set('state', request.session.oauthState);
 
   return response.redirect(HTTP_CODE.FOUND, authUri.toString());
 }
@@ -73,9 +79,11 @@ function getAvatarUrl(authInfo) {
 }
 
 async function oAuthCallback(request, response) {
-  const { code } = request.query;
+  const { code, state } = request.query;
+  const { oauthState } = request.session;
+  delete request.session.oauthState;
 
-  if (isBlank(code)) {
+  if (isBlank(code) || !oauthState || state !== oauthState) {
     return response.redirect(LOGIN_ERROR_URI);
   }
 

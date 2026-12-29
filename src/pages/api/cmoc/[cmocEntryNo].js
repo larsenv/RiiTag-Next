@@ -1,3 +1,4 @@
+import { isCmocEntryNo } from '@/lib/utils/validation';
 import path from 'node:path';
 import fs from 'node:fs';
 import { nc } from '@/lib/routing';
@@ -17,7 +18,7 @@ async function getCmocMii(request, response) {
   let { cmocEntryNo } = request.query;
   cmocEntryNo = cmocEntryNo.replaceAll('-', '');
 
-  if (cmocEntryNo.length !== 12 || Number.isNaN(cmocEntryNo)) {
+  if (!isCmocEntryNo(cmocEntryNo)) {
     return response
       .status(HTTP_CODE.BAD_REQUEST)
       .send({ error: 'Invalid data' });
