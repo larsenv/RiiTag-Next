@@ -74,20 +74,15 @@ async function drawText(context, font, size, style, color, text, x, y, align) {
   context.fillText(text, size + x, size + y);
 }
 
-// A new Discord avatar gets a new URL, so an unchanged one is only downloaded
-// again after a while
-const AVATAR_TTL = 60 * 60 * 1000; // 1 hour
+// A Discord avatar gets a new URL when it changes, so each one is only
+// downloaded once
 const downloadedAvatars = new Map();
 
 export async function getAvatar(username, image) {
   const filepath = path.resolve(CACHE.AVATAR, `${username}.png`);
   const downloaded = downloadedAvatars.get(username);
 
-  if (
-    downloaded?.image === image &&
-    downloaded.expires > Date.now() &&
-    (await exists(filepath))
-  ) {
+  if (downloaded === image && (await exists(filepath))) {
     return filepath;
   }
 
@@ -100,7 +95,7 @@ export async function getAvatar(username, image) {
   }
 
   await saveFile(filepath, response.body);
-  downloadedAvatars.set(username, { image, expires: Date.now() + AVATAR_TTL });
+  downloadedAvatars.set(username, image);
 
   return filepath;
 }
@@ -136,7 +131,7 @@ async function getRecentGames(userId, count) {
   return recent.map((entry) => ({ game: gamesByKey.get(entry.game_pk) }));
 }
 
-export async function makeBanner(user) {
+async function renderBanner(user) {
   await loadFonts();
 
   const overlayPath = path.resolve(DATA.OVERLAYS, `${user.overlay}.json`);
@@ -435,4 +430,35 @@ export async function makeBanner(user) {
     saveFile(path.resolve(CACHE.TAGS, `${user.username}.max.png`), png),
     saveFile(path.resolve(CACHE.TAGS, `${user.username}.png`), smallPng),
   ]);
+}
+
+const rendering = new Map();
+const queued = new Map();
+
+// Draws each user's tag only once at a time. Requests which come in meanwhile
+// share a single further render, which starts with the newest data.
+export function makeBanner(user) {
+  const key = user.username;
+  const current = rendering.get(key);
+
+  if (!current) {
+    const render = renderBanner(user).finally(() => rendering.delete(key));
+    rendering.set(key, render);
+    return render;
+  }
+
+  let next = queued.get(key);
+  if (!next) {
+    next = { user };
+    next.promise = current
+      // Its own callers get to see the error
+      .catch(() => {})
+      .then(() => {
+        queued.delete(key);
+        return makeBanner(next.user);
+      });
+    queued.set(key, next);
+  }
+  next.user = user;
+  return next.promise;
 }
