@@ -12,6 +12,12 @@ export function isBoolean(value) {
   return typeof value === 'boolean';
 }
 
+export function setPrivateFileHeaders(response, filename) {
+  response.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+  // Different for every user and can change at any time
+  response.setHeader('Cache-Control', 'private, no-store');
+}
+
 export function setFileHeaders(response, filename) {
   response.setHeader('Content-Disposition', `inline; filename="${filename}"`);
 

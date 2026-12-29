@@ -4,20 +4,9 @@ import readline from 'node:readline';
 import prisma from '@/lib/db';
 import { DATA } from '@/lib/constants/filePaths';
 import { exists } from '@/lib/utils/fileUtils';
-import xml2js from 'xml2js';
+import { getSwitchGameRegions } from '@/lib/utils/switchTdb';
 
 const removePunctuation = key => key.replace(/[^\s\w]/g, '').replace(/™/g, ''); // Remove punctuation from key
-
-
-function findRegionByGameId(games, gameId) {
-  let regions = null;
-  games.forEach(game => {
-    if (game.id[0] === gameId) {
-      regions = game.region[0].split(',').map(region => region.trim());
-    }
-  });
-  return regions;
-}
 
 function findSimilarKeys(targetKey, keys) {
   const targetKeyWithoutPunctuation = removePunctuation(targetKey.toLowerCase());
@@ -99,25 +88,9 @@ export async function getSwitchGameIdByNameAndRegion(gameName, region) {
   }
 
   try {
-    const data = await fs.promises.readFile(
-      path.resolve(DATA.IDS, 'switchtdb.xml'),
-      'utf8'
-    );
-
-    const result = await new Promise((resolve, reject) => {
-      xml2js.parseString(data, (parseError, parseResult) => {
-        if (parseError) {
-          reject(parseError);
-        } else {
-          resolve(parseResult);
-        }
-      });
-    });
-
-    const games = result.datafile.game;
-
     for (const gameId of foundIds) {
-      const gameRegions = findRegionByGameId(games, gameId);
+      // eslint-disable-next-line no-await-in-loop
+      const gameRegions = await getSwitchGameRegions(gameId);
 
       if (!gameRegions) {
         // Kein Regions-Eintrag gefunden, nächster Kandidat

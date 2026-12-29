@@ -29,10 +29,10 @@ export const getServerSideProps = withSession(async ({ req }) => {
     },
   });
 
-  return { props: { miiInfo } };
+  return { props: { miiInfo, loadedAt: Date.now() } };
 });
 
-function MiiPage({ miiInfo }) {
+function MiiPage({ miiInfo, loadedAt }) {
   return (
     <Container>
       <NextSeo
@@ -43,7 +43,7 @@ function MiiPage({ miiInfo }) {
       />
       <Row>
         <Col>
-          <EditYourMiiCard miiInfo={miiInfo} />
+          <EditYourMiiCard miiInfo={miiInfo} loadedAt={loadedAt} />
         </Col>
       </Row>
     </Container>
@@ -52,6 +52,7 @@ function MiiPage({ miiInfo }) {
 
 MiiPage.propTypes = {
   miiInfo: PropTypes.object.isRequired,
+  loadedAt: PropTypes.number.isRequired,
 };
 
 export default MiiPage;

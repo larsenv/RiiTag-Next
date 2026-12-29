@@ -168,7 +168,12 @@ async function updateMii(request, response) {
   }
 
   if (user.show_mii === true) {
-    makeBanner(user);
+    try {
+      // Wait for it, otherwise the browser could load and keep the old tag
+      await makeBanner(user);
+    } catch (error) {
+      logger.error(error);
+    }
   }
 
   return response.status(HTTP_CODE.OK).send();

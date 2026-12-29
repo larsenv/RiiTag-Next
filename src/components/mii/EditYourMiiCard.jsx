@@ -10,7 +10,7 @@ import CmocForm from '@/components/mii/CmocForm';
 import MiiUploadForm from '@/components/mii/MiiUploadForm';
 import { isBlank } from '@/lib/utils/utils';
 
-function EditYourMiiCard({ miiInfo }) {
+function EditYourMiiCard({ miiInfo, loadedAt }) {
   const [miiPreviewCount, setMiiPreviewCount] = useState(0);
 
   return (
@@ -254,12 +254,12 @@ function EditYourMiiCard({ miiInfo }) {
                   />
                 </Tab>
                 <Tab title="Upload" eventKey={MII_TYPE.UPLOAD}>
-                  {miiInfo.mii_type !== MII_TYPE.GUEST && (
+                  {(miiInfo.mii_type !== MII_TYPE.GUEST || miiPreviewCount > 0) && (
                     <Row className="text-center mb-2">
                       <Col>
                         <img
                           alt="Mii Preview"
-                          src={`api/account/uploaded-mii?${miiPreviewCount}`}
+                          src={`/api/account/uploaded-mii?${loadedAt}-${miiPreviewCount}`}
                           width={128}
                           height={128}
                         />
@@ -295,6 +295,7 @@ function EditYourMiiCard({ miiInfo }) {
 
 EditYourMiiCard.propTypes = {
   miiInfo: PropTypes.object.isRequired,
+  loadedAt: PropTypes.number.isRequired,
 };
 
 export default EditYourMiiCard;

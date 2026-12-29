@@ -1,11 +1,10 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import COVER_TYPE from '@/lib/constants/coverType';
 import CONSOLE from '@/lib/constants/console';
-import { CACHE, DATA } from '@/lib/constants/filePaths';
+import { CACHE } from '@/lib/constants/filePaths';
 import { exists, saveFile } from '@/lib/utils/fileUtils';
 import logger from '@/lib/logger';
-import xml2js from 'xml2js';
+import { getSwitchGameRegions } from '@/lib/utils/switchTdb';
 
 function getCoverUrl(gameConsole, coverType, region, gameId, extension) {
   return `https://art.gametdb.com/${gameConsole}/${coverType}/${region}/${gameId}.${extension}`;
@@ -64,36 +63,9 @@ function get3DSGameRegion(gameId) {
   }
 }
 
-async function findRegionByGameId(games, gameId) {
-  let regions = null;
-  games.forEach(game => {
-    if (game.id[0] === gameId) {
-      regions = game.region[0].split(',').map(region => region.trim());
-    }
-  });
-  return regions;
-}
-
 export async function getSwitchGameRegion(gameId) {
   try {
-    const data = await fs.promises.readFile(
-      path.resolve(DATA.IDS, 'switchtdb.xml'),
-      'utf8'
-    );
-
-    const result = await new Promise((resolve, reject) => {
-      xml2js.parseString(data, (parseError, parseResult) => {
-        if (parseError) {
-          reject(parseError);
-        } else {
-          resolve(parseResult);
-        }
-      });
-    });
-
-    const games = result.datafile.game;
-
-    const region = await findRegionByGameId(games, gameId);
+    const region = await getSwitchGameRegions(gameId);
 
     for (const gameRegion of region) {
       // Europe

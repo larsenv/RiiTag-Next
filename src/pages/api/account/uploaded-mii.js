@@ -4,7 +4,7 @@ import { ncWithSession } from '@/lib/routing';
 import HTTP_CODE from '@/lib/constants/httpStatusCodes';
 import prisma from '@/lib/db';
 import { MII_TYPE } from '@/lib/constants/miiType';
-import { setFileHeaders } from '@/lib/utils/utils';
+import { setPrivateFileHeaders } from '@/lib/utils/utils';
 import { CACHE, PUBLIC } from '@/lib/constants/filePaths';
 import { exists, saveFile } from '@/lib/utils/fileUtils';
 import { getMiiFromHexData } from '@/lib/riitag/mii';
@@ -32,7 +32,7 @@ async function getMyUploadedMii(request, response) {
 
   if (user.mii_type !== MII_TYPE.UPLOAD) {
     response.setHeader('Content-Type', 'image/png');
-    setFileHeaders(response, 'unknown.png');
+    setPrivateFileHeaders(response, 'unknown.png');
     return response
       .status(HTTP_CODE.OK)
       .send(await fs.promises.readFile(PUBLIC.UNKNOWN_MII));
@@ -47,7 +47,7 @@ async function getMyUploadedMii(request, response) {
     } catch (error) {
       logger.error(error);
       response.setHeader('Content-Type', 'image/png');
-      setFileHeaders(response, 'unknown.png');
+      setPrivateFileHeaders(response, 'unknown.png');
       return response
         .status(HTTP_CODE.OK)
         .send(await fs.promises.readFile(PUBLIC.UNKNOWN_MII));
@@ -55,7 +55,7 @@ async function getMyUploadedMii(request, response) {
   }
 
   response.setHeader('Content-Type', 'image/png');
-  setFileHeaders(response, `${user.username}.png`);
+  setPrivateFileHeaders(response, `${user.username}.png`);
   return response
     .status(HTTP_CODE.OK)
     .send(await fs.promises.readFile(filepath));
