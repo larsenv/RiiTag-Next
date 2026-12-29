@@ -30,6 +30,7 @@ async function getUserByUsername(request, response) {
         select: {
           game_id: true,
           console: true,
+          name: true,
         },
       },
     },
@@ -45,6 +46,7 @@ async function getUserByUsername(request, response) {
     const lastGame = playlog[0];
     lastPlayed = {
       game_id: lastGame.game.game_id,
+      name: lastGame.game.name,
       console: lastGame.game.console,
       region: await getGameRegion(lastGame.game.console, lastGame.game.game_id),
       cover_url: `${ENV.BASE_URL}/api/cover/${lastGame.game.console}/${lastGame.game.game_id}`,
