@@ -43,11 +43,8 @@ async function getRiiTagChannel(request, response) {
       .send({ error: 'User not found' });
   }
   const filepath = path.resolve(CACHE.WADS, user.username, 'riitag.wad');
-  const workdir = path.resolve(CACHE.WADS, user.username, 'workdir');
-  if (
-    !isPathInside(CACHE.WADS, filepath) ||
-    !isPathInside(CACHE.WADS, workdir)
-  ) {
+
+  if (!isPathInside(CACHE.WADS, filepath)) {
     return response
       .status(HTTP_CODE.BAD_REQUEST)
       .send({ error: 'Invalid username' });
@@ -55,8 +52,15 @@ async function getRiiTagChannel(request, response) {
 
   let file = null;
   if (!(await exists(filepath))) {
+    let buildDirectory = null;
     try {
       await fs.promises.mkdir(path.dirname(filepath), { recursive: true });
+      // Requests which run at the same time must not share these files
+      buildDirectory = await fs.promises.mkdtemp(
+        path.join(path.dirname(filepath), 'build-')
+      );
+      const workdir = path.join(buildDirectory, 'unpacked');
+      const built = path.join(buildDirectory, 'riitag.wad');
       const text = `${BASE_URL}/${user.username}/tag.max.png`;
       await execFileAsync('sharpii', ['WAD', '-u', BASE_WAD, workdir]);
 
@@ -68,7 +72,8 @@ async function getRiiTagChannel(request, response) {
       await file.close();
       file = null;
 
-      await execFileAsync('sharpii', ['WAD', '-p', workdir, filepath]);
+      await execFileAsync('sharpii', ['WAD', '-p', workdir, built]);
+      await fs.promises.rename(built, filepath);
     } catch (error) {
       logger.error(error);
       return response
@@ -83,11 +88,14 @@ async function getRiiTagChannel(request, response) {
         }
       }
       try {
-        if (await exists(workdir)) {
-          await fs.promises.rm(workdir, { maxRetries: 3, recursive: true });
+        if (buildDirectory !== null) {
+          await fs.promises.rm(buildDirectory, {
+            maxRetries: 3,
+            recursive: true,
+          });
         }
       } catch {
-        logger.error(`Error while deleting ${workdir}`);
+        logger.error(`Error while deleting ${buildDirectory}`);
       }
     }
   }

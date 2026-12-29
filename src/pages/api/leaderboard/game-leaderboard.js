@@ -13,6 +13,9 @@ async function gameLedarboard(request, response) {
   if (Number.isNaN(page) || page <= 0) {
     page = 1;
   }
+  // Larger numbers overflow the database query
+  page = Math.min(page, 1_000_000);
+
   const [totalGames, leaderboard] = await getGameLeaderboard(page, limit);
   const totalPages = Math.ceil(totalGames / limit);
 

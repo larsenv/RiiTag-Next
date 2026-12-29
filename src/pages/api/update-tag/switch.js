@@ -37,13 +37,6 @@ async function addSwitchGame(request, response) {
       .json({ error: 'Invalid data' });
   }
 
-  try {
-    await limiter.check(response, 3, key);
-  } catch {
-    return response
-      .status(HTTP_CODE.TOO_MANY_REQUESTS)
-      .json({ error: 'Rate limit exceeded' });
-  }
 
   const user = await getUserByRandKey(key);
 
@@ -51,6 +44,14 @@ async function addSwitchGame(request, response) {
     return response.status(HTTP_CODE.UNAUTHORIZED).send({
       error: 'Invalid key.',
     });
+  }
+
+  try {
+    await limiter.check(response, 3, user.id);
+  } catch {
+    return response
+      .status(HTTP_CODE.TOO_MANY_REQUESTS)
+      .json({ error: 'Rate limit exceeded' });
   }
 
   let gameId;
