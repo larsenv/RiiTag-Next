@@ -1,7 +1,11 @@
 import path from 'node:path';
 import { ncWithSession } from '@/lib/routing';
 import HTTP_CODE from '@/lib/constants/httpStatusCodes';
-import { getMiiFromHexData, getMiiFromQR } from '@/lib/riitag/mii';
+import ENV from '@/lib/constants/environmentVariables';
+import rateLimit from '@/lib/rate-limit';
+import { getMiiFromHexData } from '@/lib/riitag/mii';
+import { encodeMiiData } from '@/lib/riitag/miiData';
+import { getMiiFromQrImage } from '@/lib/riitag/miiQrCode';
 import { saveFile } from '@/lib/utils/fileUtils';
 import { isPathInside } from '@/lib/utils/serverUtils';
 import { CACHE } from '@/lib/constants/filePaths';
@@ -11,6 +15,11 @@ import { makeBanner } from '@/lib/riitag/banner';
 import logger from '@/lib/logger';
 import { readUpload } from '@/lib/utils/uploadUtils';
 
+const limiter = rateLimit({
+  interval: ENV.IS_DEV ? 1 : 60_000, // 60 Seconds
+  uniqueTokenPerInterval: 500, // Max 500 users per interval
+});
+
 async function uploadMii(request, response) {
   const username = request.session?.username;
 
@@ -18,6 +27,15 @@ async function uploadMii(request, response) {
     return response
       .status(HTTP_CODE.UNAUTHORIZED)
       .json({ error: 'Unauthorized' });
+  }
+
+  // Searching an image for a QR code keeps the server busy
+  try {
+    await limiter.check(response, 10, username);
+  } catch {
+    return response
+      .status(HTTP_CODE.TOO_MANY_REQUESTS)
+      .json({ error: 'Rate limit exceeded' });
   }
 
   let file;
@@ -30,30 +48,11 @@ async function uploadMii(request, response) {
       .send({ error: 'Invalid data' });
   }
 
-  const isQrCode = file.mimetype === 'image/jpeg';
-  const isOctetStream = file.mimetype === 'application/octet-stream';
-
-  if (
-    !isQrCode &&
-    (!isOctetStream ||
-      (isOctetStream && !file.originalFilename?.endsWith('.mae')))
-  )
-    return response
-      .status(HTTP_CODE.BAD_REQUEST)
-      .send({ error: 'Invalid data' });
-
-  // MAE files are always 74 bytes big
-  if (!isQrCode && file.size !== 74) {
-    return response
-      .status(HTTP_CODE.REQUEST_ENTITY_TOO_LARGE)
-      .send({ error: 'Request entity too large.' });
-  }
-
   let miiHexData;
   try {
-    miiHexData = isQrCode
-      ? await getMiiFromQR(file.data)
-      : file.data.toString('hex');
+    miiHexData = file.mimetype?.startsWith('image/')
+      ? await getMiiFromQrImage(file.data)
+      : encodeMiiData(file.data);
   } catch (error) {
     logger.error(error);
     return response
