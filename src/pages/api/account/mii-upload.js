@@ -6,6 +6,7 @@ import { ncWithSession } from '@/lib/routing';
 import HTTP_CODE from '@/lib/constants/httpStatusCodes';
 import { getMiiFromHexData, getMiiFromQR } from '@/lib/riitag/mii';
 import { saveFile } from '@/lib/utils/fileUtils';
+import { isPathInside } from '@/lib/utils/serverUtils';
 import { CACHE } from '@/lib/constants/filePaths';
 import prisma from '@/lib/db';
 import { MII_TYPE } from '@/lib/constants/miiType';
@@ -26,30 +27,39 @@ async function uploadMii(request, response) {
       .json({ error: 'Unauthorized' });
   }
 
-  const data = await new Promise((resolve, reject) => {
-    const form = new IncomingForm();
+  let data;
+  try {
+    data = await new Promise((resolve, reject) => {
+      const form = new IncomingForm({ maxFileSize: 1_048_576 });
 
-    form.parse(request, (error, fields, files) => {
-      if (error) {
-        return reject(error);
-      }
-      return resolve({ fields, files });
+      form.parse(request, (error, fields, files) => {
+        if (error) {
+          return reject(error);
+        }
+        return resolve({ fields, files });
+      });
     });
-  }).catch((error) => {
+  } catch (error) {
     logger.error(error);
     return response
       .status(HTTP_CODE.BAD_REQUEST)
       .send({ error: 'Invalid data' });
-  });
+  }
 
-  const { file } = data.files;
+  const uploaded = data?.files?.file;
+  const file = Array.isArray(uploaded) ? uploaded[0] : uploaded;
+  if (!file) {
+    return response
+      .status(HTTP_CODE.BAD_REQUEST)
+      .send({ error: 'Invalid data' });
+  }
   const isQrCode = file.mimetype === 'image/jpeg';
   const isOctetStream = file.mimetype === 'application/octet-stream';
 
   if (
     !isQrCode &&
     (!isOctetStream ||
-      (isOctetStream && !file.originalFilename.endsWith('.mae')))
+      (isOctetStream && !file.originalFilename?.endsWith('.mae')))
   )
     return response
       .status(HTTP_CODE.BAD_REQUEST)
@@ -88,7 +98,18 @@ async function uploadMii(request, response) {
     },
   });
 
+  if (!user) {
+    return response
+      .status(HTTP_CODE.UNAUTHORIZED)
+      .json({ error: 'Unauthorized' });
+  }
+
   const filepath = path.resolve(CACHE.MIIS, `${user.username}.png`);
+  if (!isPathInside(CACHE.MIIS, filepath)) {
+    return response
+      .status(HTTP_CODE.BAD_REQUEST)
+      .send({ error: 'Invalid data' });
+  }
 
   try {
     const mii = await getMiiFromHexData(miiHexData);
