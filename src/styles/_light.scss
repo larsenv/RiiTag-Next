@@ -1,9 +1,9 @@
 .logo-light,
-[data-bs-theme='light'] .logo-dark {
+[data-bs-theme="light"] .logo-dark {
   display: none !important;
 }
 
-[data-bs-theme='light'] {
+[data-bs-theme="light"] {
   .logo-light {
     display: inline-block !important;
   }

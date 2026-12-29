@@ -23,7 +23,7 @@ function ThemeMenu() {
 
   useEffect(() => {
     if (theme !== 'system') {
-      return undefined;
+      return () => {};
     }
 
     const media = window.matchMedia('(prefers-color-scheme: light)');
