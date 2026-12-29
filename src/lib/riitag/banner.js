@@ -10,6 +10,7 @@ import COVER_TYPE from '@/lib/constants/coverType';
 import { isBlank } from '@/lib/utils/utils';
 import { getCover } from '@/lib/riitag/cover';
 import { getMiiFromHexData, getMiiHexDataFromCMOC } from '@/lib/riitag/mii';
+import { loadImage } from '@/lib/riitag/imageCache';
 import { isValidBackground } from '@/lib/constants/forms/backgrounds';
 import { isPathInside } from '@/lib/utils/serverUtils';
 
@@ -73,8 +74,22 @@ async function drawText(context, font, size, style, color, text, x, y, align) {
   context.fillText(text, size + x, size + y);
 }
 
+// A new Discord avatar gets a new URL, so an unchanged one is only downloaded
+// again after a while
+const AVATAR_TTL = 60 * 60 * 1000; // 1 hour
+const downloadedAvatars = new Map();
+
 export async function getAvatar(username, image) {
   const filepath = path.resolve(CACHE.AVATAR, `${username}.png`);
+  const downloaded = downloadedAvatars.get(username);
+
+  if (
+    downloaded?.image === image &&
+    downloaded.expires > Date.now() &&
+    (await exists(filepath))
+  ) {
+    return filepath;
+  }
 
   logger.info('Downloading avatar', image);
   const response = await fetch(image);
@@ -85,8 +100,40 @@ export async function getAvatar(username, image) {
   }
 
   await saveFile(filepath, response.body);
+  downloadedAvatars.set(username, { image, expires: Date.now() + AVATAR_TTL });
 
   return filepath;
+}
+
+// Encodes on a worker thread, so that other requests aren't blocked meanwhile.
+// PNG is lossless: the fastest level only makes the file about 10% bigger.
+function encodePng(canvas) {
+  return new Promise((resolve, reject) => {
+    canvas.toBuffer(
+      (error, buffer) => (error ? reject(error) : resolve(buffer)),
+      'image/png',
+      { compressionLevel: 1 }
+    );
+  });
+}
+
+// The last played games, newest first. Grouping in the database is much faster
+// than Prisma's `distinct`, which loads the whole play history first.
+async function getRecentGames(userId, count) {
+  const recent = await prisma.playlog.groupBy({
+    by: ['game_pk'],
+    where: { user_id: userId },
+    _max: { played_on: true },
+    orderBy: { _max: { played_on: 'desc' } },
+    take: count,
+  });
+  const games = await prisma.game.findMany({
+    where: { game_pk: { in: recent.map((entry) => entry.game_pk) } },
+    select: { game_pk: true, game_id: true, console: true },
+  });
+  const gamesByKey = new Map(games.map((game) => [game.game_pk, game]));
+
+  return recent.map((entry) => ({ game: gamesByKey.get(entry.game_pk) }));
 }
 
 export async function makeBanner(user) {
@@ -130,29 +177,10 @@ export async function makeBanner(user) {
   if (!(await exists(bgPath))) {
     throw new Error(`Background ${user.background} does not exist`);
   }
-  await context.drawImage(await Canvas.loadImage(bgPath), 0, 0);
+  await context.drawImage(await loadImage(bgPath), 0, 0);
 
   // Covers
-  const playlog = await prisma.playlog.findMany({
-    where: {
-      user: {
-        id: user.id,
-      },
-    },
-    select: {
-      game: {
-        select: {
-          game_id: true,
-          console: true,
-        },
-      },
-    },
-    orderBy: {
-      played_on: 'desc',
-    },
-    distinct: ['game_pk'],
-    take: overlay.max_covers * 2,
-  });
+  const playlog = await getRecentGames(user.id, overlay.max_covers * 2);
 
   if (playlog.length > 0) {
     const coverDownloads = playlog.map((logEntry) =>
@@ -190,7 +218,7 @@ export async function makeBanner(user) {
 
       if (consoleType === CONSOLE.THREEDS && coverType === COVER_TYPE.DISC) {
         context.drawImage(
-          await Canvas.loadImage(coverPath),
+          await loadImage(coverPath),
           covCurrentX,
           covCurrentY + inc,
           160,
@@ -198,7 +226,7 @@ export async function makeBanner(user) {
         )
       } else if (consoleType === CONSOLE.SWITCH && coverType === COVER_TYPE.COVER_3D) {
         context.drawImage(
-          await Canvas.loadImage(coverPath),
+          await loadImage(coverPath),
           covCurrentX,
           covCurrentY + inc,
           142,
@@ -206,7 +234,7 @@ export async function makeBanner(user) {
         )
       } else if (consoleType === CONSOLE.SWITCH && coverType === COVER_TYPE.DISC) {
         context.drawImage(
-          await Canvas.loadImage(coverPath),
+          await loadImage(coverPath),
           covCurrentX,
           covCurrentY + inc,
           107,
@@ -214,7 +242,7 @@ export async function makeBanner(user) {
         )
       } else {
         context.drawImage(
-          await Canvas.loadImage(coverPath),
+          await loadImage(coverPath),
           covCurrentX,
           covCurrentY + inc
         )
@@ -227,7 +255,7 @@ export async function makeBanner(user) {
 
   // Overlay
   await context.drawImage(
-    await Canvas.loadImage(
+    await loadImage(
       path.resolve(PUBLIC.OVERLAY_IMAGE, overlay.overlay_img)
     ),
     0,
@@ -240,7 +268,7 @@ export async function makeBanner(user) {
     throw new Error(`Flag ${user.flag}.png does not exist`);
   }
   await context.drawImage(
-    await Canvas.loadImage(flagPath),
+    await loadImage(flagPath),
     overlay.flag.x,
     overlay.flag.y
   );
@@ -252,7 +280,7 @@ export async function makeBanner(user) {
     throw new Error(`Coin ${coinImage}.png does not exist`);
   }
   await context.drawImage(
-    await Canvas.loadImage(coinPath),
+    await loadImage(coinPath),
     overlay.coin_icon.x,
     overlay.coin_icon.y
   );
@@ -303,7 +331,7 @@ export async function makeBanner(user) {
 
       if (overlay.avatar.background) {
         await context.drawImage(
-          await Canvas.loadImage(
+          await loadImage(
             path.resolve(PUBLIC.OVERLAY_IMAGE, overlay.avatar.background)
           ),
           overlay.avatar.background_x,
@@ -314,7 +342,7 @@ export async function makeBanner(user) {
       }
 
       await context.drawImage(
-        await Canvas.loadImage(avatarPath),
+        await loadImage(avatarPath),
         overlay.avatar.x,
         overlay.avatar.y,
         overlay.avatar.size,
@@ -376,7 +404,7 @@ export async function makeBanner(user) {
 
     if (overlay.mii.background) {
       await context.drawImage(
-        await Canvas.loadImage(
+        await loadImage(
           path.resolve(PUBLIC.OVERLAY_IMAGE, overlay.mii.background)
         ),
         overlay.mii.background_x,
@@ -387,7 +415,7 @@ export async function makeBanner(user) {
     }
 
     await context.drawImage(
-      await Canvas.loadImage(miiPath),
+      await loadImage(miiPath),
       overlay.mii.x,
       overlay.mii.y,
       overlay.mii.size,
@@ -395,23 +423,16 @@ export async function makeBanner(user) {
     );
   }
 
-  await saveFile(
-    path.resolve(CACHE.TAGS, `${user.username}.max.png`),
-    canvas.createPNGStream()
-  );
-
   const smallCanvas = new Canvas.Canvas(overlay.width / 3, overlay.height / 3);
   const smallContext = smallCanvas.getContext('2d');
-  await smallContext.drawImage(
-    canvas,
-    0,
-    0,
-    overlay.width / 3,
-    overlay.height / 3
-  );
+  smallContext.drawImage(canvas, 0, 0, overlay.width / 3, overlay.height / 3);
 
-  await saveFile(
-    path.resolve(CACHE.TAGS, `${user.username}.png`),
-    smallCanvas.createPNGStream()
-  );
+  const [png, smallPng] = await Promise.all([
+    encodePng(canvas),
+    encodePng(smallCanvas),
+  ]);
+  await Promise.all([
+    saveFile(path.resolve(CACHE.TAGS, `${user.username}.max.png`), png),
+    saveFile(path.resolve(CACHE.TAGS, `${user.username}.png`), smallPng),
+  ]);
 }
