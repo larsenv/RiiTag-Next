@@ -175,9 +175,14 @@ function IndexPage({ userCount, playCount, randomUsers }) {
             <h5>Switch</h5>
             <div className="d-flex flex-column align-items-center">
               <ul className="text-start">
+                <li>Citron Discord RPC</li>
+                <li>Eden Discord RPC</li>
+                <li>Kenji-NX Discord RPC</li>
                 <li>NSO-RPC Discord RPC</li>
                 <li>nxapi Discord RPC</li>
                 <li>Ryujinx Discord RPC</li>
+                <li>Sudachi Discord RPC</li>
+                <li>Suyu Discord RPC</li>
                 <li>SwitchPresence-Rewritten Discord RPC</li>
                 <li>Yuzu Discord RPC</li>
               </ul>
