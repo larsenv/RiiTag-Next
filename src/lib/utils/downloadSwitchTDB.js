@@ -12,13 +12,13 @@ export async function downloadSwitchTDB() {
         return Promise.reject();
     }
 
-    saveFile(path.resolve(DATA.IDS, 'switchtdb.zip'), response.body);
+    await saveFile(path.resolve(DATA.IDS, 'switchtdb.zip'), response.body);
 
     // Step 2: Unzip switchtdb.zip and save switchtdb.xml
     const zip = new AdmZip(path.resolve(DATA.IDS, 'switchtdb.zip'));
     zip.extractAllTo(path.resolve(DATA.IDS), true);
 
-    fs.remove(path.resolve(DATA.IDS, 'switchtdb.zip'));
+    await fs.remove(path.resolve(DATA.IDS, 'switchtdb.zip'));
 
     // Step 3: Read and modify the XML
     const xmlData = await fs.readFile(path.resolve(DATA.IDS, 'switchtdb.xml'));

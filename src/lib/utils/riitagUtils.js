@@ -4,7 +4,7 @@ import readline from 'node:readline';
 import prisma from '@/lib/db';
 import { DATA } from '@/lib/constants/filePaths';
 import { exists } from '@/lib/utils/fileUtils';
-import { getSwitchGameRegions } from '@/lib/utils/switchTdb';
+import { getSwitchGameIds, getSwitchGameRegions } from '@/lib/utils/switchTdb';
 
 const removePunctuation = key => key.replace(/[^\s\w]/g, '').replace(/™/g, ''); // Remove punctuation from key
 
@@ -72,58 +72,46 @@ export function getSimilarKeys(ids, gameName, keys) {
   return null;
 }
 
-// GameTDB release regions which match a user's cover region
+// Regions of the Switch database that fit to the cover region of the user
 const SWITCH_REGIONS = Object.freeze({
-  AU: ['AUS', 'EUR'],
-  CA: ['USA'],
-  DE: ['DEU', 'EUR'],
   EN: ['EUR', 'USA'],
-  ES: ['ESP', 'EUR'],
+  US: ['USA'],
+  CA: ['USA'],
+  MX: ['USA'],
   FR: ['FRA', 'EUR'],
+  DE: ['DEU', 'EUR'],
+  ES: ['ESP', 'EUR'],
+  AU: ['AUS', 'EUR'],
   JP: ['JPN'],
   KO: ['KOR'],
-  MX: ['USA'],
   TW: ['TWN'],
-  US: ['USA'],
 });
 
 export async function getSwitchGameIdByNameAndRegion(gameName, region) {
-  const ids = JSON.parse(
-    await fs.promises.readFile(path.resolve(DATA.IDS, 'switchtdb.json'), 'utf8')
-  );
-
-  let foundIds = ids[gameName];
+  const foundIds = await getSwitchGameIds(gameName);
 
   if (!foundIds) {
-    foundIds = getSimilarKeys(ids, gameName, Object.keys(ids));
-
-    if (!foundIds) {
-      return null;
-    }
-  }
-
-  try {
-    const candidates = await Promise.all(
-      foundIds.map(async (gameId) => ({
-        gameId,
-        regions: (await getSwitchGameRegions(gameId)) ?? [],
-      }))
-    );
-    const findByRegions = (wanted) =>
-      candidates.find(({ regions }) =>
-        regions.some((entry) => entry === 'ALL' || wanted.includes(entry))
-      );
-
-    // The user's own release, then an European or American one, then any
-    const match =
-      findByRegions(SWITCH_REGIONS[region] ?? ['EUR']) ??
-      findByRegions(['EUR', 'USA']) ??
-      candidates.find(({ regions }) => regions.length > 0);
-
-    return match?.gameId ?? null;
-  } catch {
     return null;
   }
+
+  const candidates = await Promise.all(
+    foundIds.map(async (gameId) => ({
+      gameId,
+      regions: (await getSwitchGameRegions(gameId)) ?? [],
+    }))
+  );
+  const findByRegions = (wanted) =>
+    candidates.find(({ regions }) =>
+      regions.some((entry) => entry === 'ALL' || wanted.includes(entry))
+    );
+
+  // The user's own release, then an European or American one, then any
+  const match =
+    findByRegions(SWITCH_REGIONS[region] ?? ['EUR']) ??
+    findByRegions(['EUR', 'USA']) ??
+    candidates[0];
+
+  return match.gameId;
 }
 
 export async function get3DSGameIdByNameAndRegion(gameName, region) {
