@@ -30,7 +30,7 @@ async function cover(request, response) {
   if (
     typeof gameConsole !== 'string' ||
     typeof titleID !== 'string' ||
-    !/^[A-Za-z0-9]{4,16}$/.test(titleID) ||
+    !/^[\dA-Za-z]{4,16}$/.test(titleID) ||
     !validConsoles.has(gameConsole)
   ) {
     return response

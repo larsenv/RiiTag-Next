@@ -19,8 +19,8 @@ export function generateRandomKey(keyLength) {
   return key;
 }
 
-export function isPathInside(baseDir, targetPath) {
-  const resolvedBase = path.resolve(baseDir);
+export function isPathInside(baseDirectory, targetPath) {
+  const resolvedBase = path.resolve(baseDirectory);
   const resolvedTarget = path.resolve(targetPath);
   const relative = path.relative(resolvedBase, resolvedTarget);
   return (

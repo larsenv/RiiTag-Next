@@ -17,7 +17,7 @@ export function isBoolean(value) {
 
 export function sanitizeFilename(filename) {
   return String(filename)
-    .replace(/[\r\n"\\/:*?<>|]+/g, '_')
+    .replace(/[\n\r"*/:<>?\\|]+/g, '_')
     .trim() || 'download';
 }
 

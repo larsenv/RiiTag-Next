@@ -10,7 +10,7 @@ const MII_RENDERER_BASE_URL = 'https://mii-unsecure.ariankordi.net';
 
 export async function getMiiHexDataFromCMOC(entryNo) {
   if (typeof entryNo !== 'string') {
-    throw new Error(
+    throw new TypeError(
       'Entry Number must be exactly 12 numbers long (ignoring dashes).'
     );
   }

@@ -25,7 +25,7 @@ async function addWiiGame(request, response) {
     typeof key !== 'string' ||
     typeof game !== 'string' ||
     isBlank(key) ||
-    !/^[A-Za-z0-9]{4,6}$/.test(game)
+    !/^[\dA-Za-z]{4,6}$/.test(game)
   ) {
     return response
       .status(HTTP_CODE.BAD_REQUEST)

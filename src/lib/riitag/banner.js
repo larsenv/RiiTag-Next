@@ -122,9 +122,9 @@ export async function makeBanner(user) {
     throw new Error(`Invalid background ${user.background}`);
   }
   const isCustomBackground = user.background === `${user.username}.png`;
-  const bgBaseDir = isCustomBackground ? CACHE.BACKGROUNDS : PUBLIC.BACKGROUND;
-  const bgPath = path.resolve(bgBaseDir, user.background);
-  if (!isPathInside(bgBaseDir, bgPath)) {
+  const bgBaseDirectory = isCustomBackground ? CACHE.BACKGROUNDS : PUBLIC.BACKGROUND;
+  const bgPath = path.resolve(bgBaseDirectory, user.background);
+  if (!isPathInside(bgBaseDirectory, bgPath)) {
     throw new Error(`Invalid background path ${user.background}`);
   }
   if (!(await exists(bgPath))) {
