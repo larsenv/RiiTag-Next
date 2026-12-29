@@ -164,27 +164,34 @@ function IndexPage({ userCount, playCount, randomUsers }) {
           Platforms Supported
         </h3>
         <Row className="mt-4">
-          {/* <Col>
-            <h5 className="text-center">3DS (Untested, might be Broke)</h5>
-            <ul>
-              <li>3DS-RPC Discord RPC</li>
-              <li>Citra Discord RPC</li>
-            </ul>
-            <h5 className="text-center">Switch (Untested, might be Broke)</h5>
-            <ul>
-              <li>NSO-RPC Discord RPC</li>
-              <li>Ryujinx Discord RPC</li>
-              <li>SwitchPresence-Rewritten Discord RPC</li>
-              <li>Yuzu Discord RPC</li>
-            </ul>
-          </Col> */}
+          <Col className="text-center">
+            <h5>3DS</h5>
+            <div className="d-flex flex-column align-items-center">
+              <ul className="text-start">
+                <li>3DS-RPC Discord RPC</li>
+                <li>Citra Discord RPC</li>
+              </ul>
+            </div>
+            <h5>Switch</h5>
+            <div className="d-flex flex-column align-items-center">
+              <ul className="text-start">
+                <li>NSO-RPC Discord RPC</li>
+                <li>nxapi Discord RPC</li>
+                <li>Ryujinx Discord RPC</li>
+                <li>SwitchPresence-Rewritten Discord RPC</li>
+                <li>Yuzu Discord RPC</li>
+              </ul>
+            </div>
+          </Col>
           <Col className="text-center">
             <h5>Wii</h5>
             <div className="d-flex flex-column align-items-center">
               <ul className="text-start">
+                <li>Dolphin Discord RPC</li>
                 <li>USB Loaders</li>
                 <ul>
                   <li>Configurable USB Loader</li>
+                  <li>RiftWii</li>
                   <li>USB Loader GX</li>
                   <li>WiiFlow</li>
                 </ul>
@@ -196,6 +203,7 @@ function IndexPage({ userCount, playCount, randomUsers }) {
             <div className="d-flex flex-column align-items-center">
               <ul className="text-start">
                 <li>Aroma Plugin</li>
+                <li>Cemu Discord RPC</li>
               </ul>
             </div>
           </Col>
