@@ -36,3 +36,7 @@
   opacity: 0.5;
   pointer-events: none;
 }
+
+:global([data-bs-theme='light']) .pageItem:not(.active) .pageLink {
+  background-color: #e9ecef;
+}
