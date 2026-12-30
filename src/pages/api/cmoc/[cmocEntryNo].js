@@ -1,6 +1,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { nc } from '@/lib/routing';
+import { createBudget } from '@/lib/utils/budget';
 import HTTP_CODE from '@/lib/constants/httpStatusCodes';
 import { CACHE, PUBLIC } from '@/lib/constants/filePaths';
 import { exists, saveFile } from '@/lib/utils/fileUtils';
@@ -15,6 +16,9 @@ import { isPathInside } from '@/lib/utils/serverUtils';
  * /api/cmoc/900961553119
  * /api/cmoc/111111111111 <- should return unknown
  */
+// Miis which aren't cached yet, for all visitors together
+const canRender = createBudget(30, 60_000);
+
 async function getCmocMii(request, response) {
   const rawEntryNo = request.query.cmocEntryNo;
   if (typeof rawEntryNo !== 'string') {
@@ -37,6 +41,12 @@ async function getCmocMii(request, response) {
       .send({ error: 'Invalid data' });
   }
   if (!(await exists(filepath))) {
+    if (!canRender()) {
+      return response
+        .status(HTTP_CODE.TOO_MANY_REQUESTS)
+        .send({ error: 'Rate limit exceeded' });
+    }
+
     // Download first
     try {
       const miiHexData = await getMiiHexDataFromCMOC(cmocEntryNo);

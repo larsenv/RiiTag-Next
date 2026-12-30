@@ -109,3 +109,23 @@ test.describe('Security headers and API guards', () => {
     expect(response.status()).toBe(200);
   });
 });
+
+test('answers for signed-in users are never cached', async ({ request }) => {
+  const response = await request.get('/api/account/me');
+  expect(response.headers()['cache-control']).toContain('no-store');
+});
+
+test('huge page numbers work on the leaderboard page', async ({ request }) => {
+  const response = await request.get(
+    '/game-leaderboard?page=99999999999999999999'
+  );
+  expect(response.status()).toBe(200);
+});
+
+test('unusual request bodies are not server errors', async ({ request }) => {
+  const response = await request.post('/api/account/tag', {
+    headers: { 'Content-Type': 'application/json' },
+    data: 'null',
+  });
+  expect(response.status()).toBe(401);
+});

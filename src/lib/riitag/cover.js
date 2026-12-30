@@ -166,7 +166,7 @@ async function downloadCover(
   coverType,
   region,
   gameId,
-  cacheOnly = false
+  { cacheOnly, canDownload }
 ) {
   const extension = getExtension(coverType, gameConsole);
   const filepath = path.resolve(
@@ -193,10 +193,16 @@ async function downloadCover(
     throw new Error(`Cover is not cached and GameTDB is unreachable: ${url}`);
   }
 
+  if (!canDownload()) {
+    const error = new Error(`Too many cover downloads: ${url}`);
+    error.isLimited = true;
+    throw error;
+  }
+
   logger.info(`Downloading cover ${url}`);
   let response;
   try {
-    response = await fetch(url);
+    response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
   } catch (error) {
     error.isUnreachable = true;
     throw error;
@@ -236,7 +242,13 @@ function getRegionCandidates(gameConsole, gameId, gameRegion, userRegion) {
 }
 
 // Handles cover fallbacks
-export async function getCover(gameConsole, coverType, gameId, region) {
+export async function getCover(
+  gameConsole,
+  coverType,
+  gameId,
+  region,
+  canDownload = () => true
+) {
   if (gameConsole === CONSOLE.THREEDS || gameConsole === CONSOLE.SWITCH) {
     if (coverType === COVER_TYPE.COVER_3D) {
       // 3DS and Switch have no 'cover3D'; it's named 'box' instead
@@ -265,13 +277,14 @@ export async function getCover(gameConsole, coverType, gameId, region) {
         coverType,
         candidate,
         gameId,
-        cacheOnly
+        { cacheOnly, canDownload }
       );
     } catch (error) {
       logger.debug(`Cover DL: ${error.message}`);
-      lastError = error;
+      lastError = lastError?.isLimited ? lastError : error;
       // Don't run into a timeout for every region if GameTDB is down
-      cacheOnly = cacheOnly || error.isUnreachable === true;
+      cacheOnly =
+        cacheOnly || error.isUnreachable === true || error.isLimited === true;
     }
   }
 

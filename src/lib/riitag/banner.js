@@ -77,7 +77,9 @@ export async function getAvatar(username, image) {
   const filepath = path.resolve(CACHE.AVATAR, `${username}.png`);
 
   logger.info('Downloading avatar', image);
-  const response = await fetch(image);
+  const response = await fetch(image, {
+    signal: AbortSignal.timeout(15_000),
+  });
   if (!response.ok) {
     throw new Error(
       `Image download failed, got HTTP error ${response.status} from: ${image}`
