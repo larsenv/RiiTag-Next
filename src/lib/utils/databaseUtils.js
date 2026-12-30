@@ -20,6 +20,12 @@ export async function getUserByUsername(username) {
 }
 
 export async function getUserByRandKey(randkey) {
+  // migrate.py used to give accounts without a key their number, which anybody
+  // can guess. These users have to create a new key on the account page.
+  if (/^\d{1,10}$/.test(randkey)) {
+    return null;
+  }
+
   return prisma.user.findUnique({
     where: {
       randkey,

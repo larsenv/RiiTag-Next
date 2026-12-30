@@ -37,6 +37,7 @@ async function exchangeCode(code) {
   formData.set('redirect_uri', REDIRECT_URI);
 
   const response = await fetch(new URL(`${BASE_URL}/oauth2/token`).toString(), {
+    signal: AbortSignal.timeout(15_000),
     method: 'POST',
     headers: new Headers({
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -52,6 +53,7 @@ async function exchangeCode(code) {
 
 async function getAuthorizationInformation(accessToken) {
   const response = await fetch(new URL(`${BASE_URL}/oauth2/@me`).toString(), {
+    signal: AbortSignal.timeout(15_000),
     method: 'GET',
     headers: new Headers({
       Authorization: `Bearer ${accessToken}`,
