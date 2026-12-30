@@ -26,7 +26,7 @@ async function updateMii(request, response) {
     nnid,
     pnid,
     miiDataOrUrl,
-  } = request.body;
+  } = request.body ?? {};
   const username = request.session?.username;
 
   if (!username) {

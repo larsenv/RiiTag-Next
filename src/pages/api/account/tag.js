@@ -25,7 +25,7 @@ async function updateTagSettings(request, response) {
     flag,
     coin,
     font,
-  } = request.body;
+  } = request.body ?? {};
   const username = request.session?.username;
 
   if (!username) {

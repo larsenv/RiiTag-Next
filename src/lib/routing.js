@@ -18,6 +18,12 @@ function rejectOtherSites(request, response, next) {
   return next();
 }
 
+// Answers for a signed-in user, some with the private key. No proxy may keep them
+function preventCaching(request, response, next) {
+  response.setHeader('Cache-Control', 'private, no-store');
+  return next();
+}
+
 export function ncWithSession() {
-  return nextConnect().use(rejectOtherSites).use(session);
+  return nextConnect().use(rejectOtherSites).use(preventCaching).use(session);
 }
