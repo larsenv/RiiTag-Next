@@ -1,10 +1,10 @@
 import { IncomingForm } from 'formidable';
-import { createReadStream } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ncWithSession } from '@/lib/routing';
 import HTTP_CODE from '@/lib/constants/httpStatusCodes';
-import { getMiiFromHexData, getMiiFromQR } from '@/lib/riitag/mii';
+import { getMiiFromHexData } from '@/lib/riitag/mii';
+import { getMiiFromQrImage } from '@/lib/riitag/miiQrCode';
 import { saveFile } from '@/lib/utils/fileUtils';
 import { CACHE } from '@/lib/constants/filePaths';
 import prisma from '@/lib/db';
@@ -64,11 +64,10 @@ async function uploadMii(request, response) {
 
   let miiHexData;
   try {
+    const fileData = await readFile(file.filepath);
     if (isQrCode) {
-      const fileData = createReadStream(file.filepath);
-      miiHexData = await getMiiFromQR(fileData);
+      miiHexData = await getMiiFromQrImage(fileData);
     } else {
-      const fileData = await readFile(file.filepath);
       const buf = Buffer.from(fileData, 'ascii');
       miiHexData = buf.toString('hex');
     }

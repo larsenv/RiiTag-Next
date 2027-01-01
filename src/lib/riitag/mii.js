@@ -44,37 +44,6 @@ export async function getMiiHexDataFromCMOC(entryNo) {
   return json.mii;
 }
 
-export async function getMiiFromQR(data) {
-  const cmocUrl = `${CMOC_BASE_URL}/cgi-bin/studio.cgi`;
-  const formData = new FormData();
-  formData.append('platform', 'gen2');
-  formData.append('data', data);
-
-  let response;
-  logger.info(`Sending QR-Code Mii`);
-  try {
-    response = await fetch(cmocUrl, {
-      method: 'POST',
-      headers: formData.getHeaders(),
-      body: formData,
-    });
-  } catch (error) {
-    throw new Error(`Error while fetching Mii from QR Code: ${error.message}`);
-  }
-
-  if (response.status !== 200) {
-    throw new Error('There was an error while loading the Mii.');
-  }
-
-  const json = await response.json();
-
-  if (!json.mii) {
-    throw new Error('Got invalid Mii data.', json);
-  }
-
-  return json.mii;
-}
-
 export async function getMiiFromHexData(miiData) {
   // 1) Spezieller Fall: 3DS / QR-Code Mii Studio URL-Daten (historisches Verhalten)
   // Diese Daten sind 94 Zeichen lang und werden direkt an Nintendos Studio-Endpoint
